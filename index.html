@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="stylesheet" href="style.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة التصويت المباشر</title>
+  <!-- استيراد Tailwind CSS للتصميم المتجاوب والعصري -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- استيراد خط Tajawal العربي العصري -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Tajawal', sans-serif;
+      background-color: #090d16;
+      color: #f1f5f9;
+    }
+    /* تأثيرات تمرير ناعمة */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 text-slate-100 flex flex-col items-center py-6 px-4">
+
+  <!-- الحاوية الرئيسية -->
+  <div class="w-full max-w-2xl space-y-6">
+    
+    <!-- الشريط العلوي (Header) -->
+    <header class="flex items-center justify-between bg-slate-900/80 backdrop-blur-md border border-slate-800 rounded-2xl p-4 shadow-xl">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
+          <!-- أيقونة التصويت -->
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold text-white tracking-wide">التصويت المباشر</h1>
+          <div class="flex items-center gap-1.5 text-xs text-emerald-400">
+            <span class="relative flex h-2 w-2">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+            </span>
+            <span id="connectionStatus">متصل بالسيرفر المباشر</span>
+          </div>
+        </div>
+      </div>
+
+      <button id="toggleAdminBtn" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm font-bold text-slate-200 transition active:scale-95 flex items-center gap-2">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+        </svg>
+        <span id="toggleAdminText">دخول الأدمن</span>
+      </button>
+    </header>
+
+    <!-- منطقة الإشعارات المخصصة (بديل alert) -->
+    <div id="toastBanner" class="hidden rounded-2xl p-4 border text-sm font-bold flex items-center justify-between transition-all shadow-lg">
+      <span id="toastMessage"></span>
+      <button id="closeToastBtn" class="text-xs opacity-75 hover:opacity-100 px-2">✕</button>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 1. واجهة الزوار والمصوّتين (Voter View) -->
+    <!-- ========================================== -->
+    <main id="voterView" class="space-y-6">
+      
+      <!-- بطاقة إدخال الاسم والتصويت -->
+      <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-2xl space-y-5">
+        <div>
+          <label for="voterNameInput" class="block text-sm font-bold text-slate-300 mb-2">
+            اسمك أو لقبك <span class="text-rose-400">*</span>
+          </label>
+          <input 
+            type="text" 
+            id="voterNameInput" 
+            placeholder="اكتب اسمك ليظهر لصاحب الموقع عند التصويت..." 
+            class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 px-4 py-3 text-white placeholder-slate-500 outline-none transition"
+          />
+        </div>
+
+        <div class="border-t border-slate-800 pt-5">
+          <span class="inline-block px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-xs font-bold mb-2">
+            السؤال الحالي
+          </span>
+          <h2 id="pollQuestionDisplay" class="text-xl sm:text-2xl font-extrabold text-white leading-relaxed">
+            جاري تحميل التصويت من السيرفر...
+          </h2>
+        </div>
+
+        <!-- أزرار الخيارات -->
+        <div id="pollOptionsContainer" class="space-y-3 pt-1">
+          <!-- يتم توليد أزرار التصويت هنا تلقائياً -->
+        </div>
+      </section>
+
+      <!-- بطاقة النتائج المباشرة للجميع (النسب والأعداد فقط دون كشف الأسماء للزوار) -->
+      <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
+            <span>📊</span> النتائج المباشرة
+          </h3>
+          <span id="totalVotesBadge" class="px-3 py-1 rounded-full bg-slate-800 text-slate-300 text-xs font-bold">
+            0 صوت
+          </span>
+        </div>
+
+        <div id="publicResultsContainer" class="space-y-4 pt-2">
+          <!-- أشرطة التقدم والنسب المئوية -->
+        </div>
+
+        <p class="text-xs text-slate-500 pt-2 border-t border-slate-800/80">
+          * أسماء المصوّتين محفوظة وتظهر لصاحب الموقع (الأدمن) فقط.
+        </p>
+      </section>
+
+    </main>
+
+    <!-- ========================================== -->
+    <!-- 2. واجهة الأدمن (Admin View) -->
+    <!-- ========================================== -->
+    <section id="adminView" class="hidden space-y-6">
+      
+      <!-- شاشة تسجيل دخول الأدمن -->
+      <div id="adminLoginCard" class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl max-w-md mx-auto space-y-4">
+        <div class="text-center space-y-1">
+          <div class="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-400 flex items-center justify-center mx-auto mb-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+            </svg>
+          </div>
+          <h2 class="text-xl font-extrabold text-white">لوحة تحكم الأدمن</h2>
+          <p class="text-sm text-slate-400">أدخل كلمة مرور الأدمن لإدارة التصويت ورؤية المصوّتين</p>
+        </div>
+
+        <div>
+          <input 
+            type="password" 
+            id="adminPasswordInput" 
+            placeholder="أدخل كلمة المرور..." 
+            class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-500 px-4 py-3 text-center text-white tracking-widest outline-none"
+          />
+        </div>
+
+        <button id="adminLoginBtn" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold transition active:scale-95">
+          دخول للوحة التحكم
+        </button>
+      </div>
+
+      <!-- محتوى لوحة الأدمن بعد تسجيل الدخول -->
+      <div id="adminDashboard" class="hidden space-y-6">
+        
+        <!-- إنشاء تصويت جديد -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-2xl space-y-5">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <h2 class="text-lg font-extrabold text-white flex items-center gap-2">
+              <span>✨</span> نشر تصويت جديد للجميع
+            </h2>
+            <button id="adminLogoutBtn" class="text-xs text-rose-400 hover:underline font-bold">تسجيل خروج</button>
+          </div>
+
+          <div>
+            <label class="block text-sm font-bold text-slate-300 mb-2">سؤال التصويت:</label>
+            <input 
+              type="text" 
+              id="newQuestionInput" 
+              placeholder="مثال: ما هي اللعبة القادمة في البث؟" 
+              class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-500 px-4 py-3 text-white outline-none"
+            />
+          </div>
+
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <label class="text-sm font-bold text-slate-300">خيارات التصويت:</label>
+              <button type="button" id="addOptionFieldBtn" class="text-xs px-3 py-1.5 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/30 font-bold transition">
+                + إضافة خيار آخر
+              </button>
+            </div>
+            
+            <div id="dynamicOptionsList" class="space-y-2.5">
+              <!-- خانات الخيارات الديناميكية -->
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <button id="publishPollBtn" class="flex-1 min-w-[180px] py-3 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold transition shadow-lg shadow-indigo-600/20 active:scale-95">
+              🚀 نشر التصويت الآن
+            </button>
+            <button id="resetVotesBtn" class="py-3 px-4 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-400 font-bold text-sm transition active:scale-95">
+              🗑️ تصفير الأصوات
+            </button>
+          </div>
+        </div>
+
+        <!-- سجل المصوّتين التفصيلي (يظهر للأدمن فقط) -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-2xl space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
+              <span>👥</span> سجل المصوّتين (خاص بالأدمن)
+            </h3>
+            <span id="adminVotersCount" class="px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold">
+              0 مصوّت
+            </span>
+          </div>
+
+          <div id="adminVotersLog" class="divide-y divide-slate-800 max-h-96 overflow-y-auto pr-1">
+            <!-- قائمة المصوّتين مع الاسم والاختيار والوقت وزر الحذف -->
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Firebase SDK v11 -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      onSnapshot,
+      collection,
+      addDoc,
+      getDocs,
+      deleteDoc
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+    // إعدادات مشروع Firebase الخاصة بك
+    const firebaseConfig = {
+      apiKey: "AIzaSyA7XZpjKUde9Tja9u_8yEUnIbAKOB4FA3A",
+      authDomain: "zain-6812a.firebaseapp.com",
+      projectId: "zain-6812a",
+      storageBucket: "zain-6812a.firebasestorage.app",
+      messagingSenderId: "766834773905",
+      appId: "1:766834773905:web:a145488705f7494d169430",
+      measurementId: "G-D77L4VK25V"
+    };
+
+    const ADMIN_PASSWORD = "12344321";
+
+    // تهيئة Firebase و Firestore
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // المراجع في قاعدة البيانات
+    const currentPollRef = doc(db, "polls", "currentPoll");
+    const votesCollectionRef = collection(db, "votes");
+
+    // حالة التطبيق
+    let currentPollData = {
+      question: "بانتظار نشر أول تصويت من الأدمن...",
+      options: []
+    };
+    let votesList = [];
+    let isAdminAuthenticated = false;
+    let isSubmittingVote = false;
+
+    // عناصر الواجهة
+    const voterView = document.getElementById("voterView");
+    const adminView = document.getElementById("adminView");
+    const toggleAdminBtn = document.getElementById("toggleAdminBtn");
+    const toggleAdminText = document.getElementById("toggleAdminText");
+
+    const adminLoginCard = document.getElementById("adminLoginCard");
+    const adminDashboard = document.getElementById("adminDashboard");
+    const adminPasswordInput = document.getElementById("adminPasswordInput");
+    const adminLoginBtn = document.getElementById("adminLoginBtn");
+    const adminLogoutBtn = document.getElementById("adminLogoutBtn");
+
+    const voterNameInput = document.getElementById("voterNameInput");
+    const pollQuestionDisplay = document.getElementById("pollQuestionDisplay");
+    const pollOptionsContainer = document.getElementById("pollOptionsContainer");
+    const publicResultsContainer = document.getElementById("publicResultsContainer");
+    const totalVotesBadge = document.getElementById("totalVotesBadge");
+
+    const newQuestionInput = document.getElementById("newQuestionInput");
+    const dynamicOptionsList = document.getElementById("dynamicOptionsList");
+    const addOptionFieldBtn = document.getElementById("addOptionFieldBtn");
+    const publishPollBtn = document.getElementById("publishPollBtn");
+    const resetVotesBtn = document.getElementById("resetVotesBtn");
+
+    const adminVotersLog = document.getElementById("adminVotersLog");
+    const adminVotersCount = document.getElementById("adminVotersCount");
+
+    const toastBanner = document.getElementById("toastBanner");
+    const toastMessage = document.getElementById("toastMessage");
+    const closeToastBtn = document.getElementById("closeToastBtn");
+
+    // دالة عرض التنبيهات المخصصة بدون alert
+    let toastTimeout;
+    function showToast(message, type = "info") {
+      clearTimeout(toastTimeout);
+      toastMessage.textContent = message;
+      toastBanner.className = "rounded-2xl p-4 border text-sm font-bold flex items-center justify-between transition-all shadow-lg";
+      
+      if (type === "success") {
+        toastBanner.classList.add("bg-emerald-950/90", "border-emerald-500/40", "text-emerald-300");
+      } else if (type === "error") {
+        toastBanner.classList.add("bg-rose-950/90", "border-rose-500/40", "text-rose-300");
+      } else {
+        toastBanner.classList.add("bg-indigo-950/90", "border-indigo-500/40", "text-indigo-300");
+      }
+
+      toastBanner.classList.remove("hidden");
+      toastTimeout = setTimeout(() => {
+        toastBanner.classList.add("hidden");
+      }, 4000);
+    }
+
+    closeToastBtn.addEventListener("click", () => {
+      toastBanner.classList.add("hidden");
+    });
+
+    // استرجاع اسم الزائر المحفوظ محلياً إن وجد لتسهيل التجربة
+    const savedName = localStorage.getItem("voter_saved_name");
+    if (savedName) {
+      voterNameInput.value = savedName;
+    }
+
+    // التبديل بين واجهة الزوار ولوحة الأدمن
+    toggleAdminBtn.addEventListener("click", () => {
+      const showingAdmin = !adminView.classList.contains("hidden");
+      if (showingAdmin) {
+        adminView.classList.add("hidden");
+        voterView.classList.remove("hidden");
+        toggleAdminText.textContent = "دخول الأدمن";
+      } else {
+        voterView.classList.add("hidden");
+        adminView.classList.remove("hidden");
+        toggleAdminText.textContent = "العودة للتصويت";
+        if (!isAdminAuthenticated) {
+          adminPasswordInput.focus();
+        }
+      }
+    });
+
+    // التحقق من كلمة مرور الأدمن
+    function handleAdminLogin() {
+      const entered = adminPasswordInput.value.trim();
+      if (entered === ADMIN_PASSWORD) {
+        isAdminAuthenticated = true;
+        adminPasswordInput.value = "";
+        adminLoginCard.classList.add("hidden");
+        adminDashboard.classList.remove("hidden");
+        showToast("أهلاً بك في لوحة تحكم الأدمن!", "success");
+        renderAdminVoters();
+      } else {
+        showToast("كلمة مرور الأدمن غير صحيحة!", "error");
+        adminPasswordInput.focus();
+      }
+    }
+
+    adminLoginBtn.addEventListener("click", handleAdminLogin);
+    adminPasswordInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") handleAdminLogin();
+    });
+
+    adminLogoutBtn.addEventListener("click", () => {
+      isAdminAuthenticated = false;
+      adminDashboard.classList.add("hidden");
+      adminLoginCard.classList.remove("hidden");
+      showToast("تم تسجيل الخروج من لوحة الأدمن.", "info");
+    });
+
+    // إدارة حقول الخيارات الديناميكية في لوحة الأدمن
+    function addOptionInputField(placeholderText = "اكتب خياراً...") {
+      const row = document.createElement("div");
+      row.className = "flex items-center gap-2";
+
+      const input = document.createElement("input");
+      input.type = "text";
+      input.placeholder = placeholderText;
+      input.className = "option-field flex-1 rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-500 px-4 py-2.5 text-sm text-white outline-none";
+
+      const removeBtn = document.createElement("button");
+      removeBtn.type = "button";
+      removeBtn.textContent = "✕";
+      removeBtn.title = "حذف الخيار";
+      removeBtn.className = "px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 text-xs font-bold transition";
+      removeBtn.addEventListener("click", () => {
+        if (dynamicOptionsList.children.length > 2) {
+          row.remove();
+        } else {
+          showToast("يجب أن يحتوي التصويت على خيارين على الأقل.", "error");
+        }
+      });
+
+      row.appendChild(input);
+      row.appendChild(removeBtn);
+      dynamicOptionsList.appendChild(row);
+    }
+
+    // تهيئة 3 خانات افتراضية عند تحميل الصفحة
+    addOptionInputField("الخيار الأول (مثال: نعم)");
+    addOptionInputField("الخيار الثاني (مثال: لا)");
+    addOptionInputField("الخيار الثالث (اختياري)");
+
+    addOptionFieldBtn.addEventListener("click", () => {
+      addOptionInputField("خيار إضافي...");
+    });
+
+    // نشر تصويت جديد إلى Firestore
+    publishPollBtn.addEventListener("click", async () => {
+      const question = newQuestionInput.value.trim();
+      const optionInputs = Array.from(document.querySelectorAll(".option-field"));
+      const options = optionInputs
+        .map(inp => inp.value.trim())
+        .filter(val => val.length > 0);
+
+      if (!question) {
+        showToast("يرجى كتابة سؤال التصويت أولاً.", "error");
+        return;
+      }
+      if (options.length < 2) {
+        showToast("يرجى إدخال خيارين على الأقل.", "error");
+        return;
+      }
+
+      try {
+        publishPollBtn.disabled = true;
+        publishPollBtn.textContent = "جاري النشر...";
+
+        await setDoc(currentPollRef, {
+          question,
+          options,
+          updatedAt: Date.now()
+        });
+
+        newQuestionInput.value = "";
+        optionInputs.forEach(inp => (inp.value = ""));
+        showToast("تم نشر التصويت الجديد ويظهر الآن لجميع الزوار!", "success");
+      } catch (err) {
+        console.error(err);
+        showToast("حدث خطأ أثناء الاتصال بالسيرفر: " + err.message, "error");
+      } finally {
+        publishPollBtn.disabled = false;
+        publishPollBtn.textContent = "🚀 نشر التصويت الآن";
+      }
+    });
+
+    // تصفير جميع الأصوات الحالية
+    resetVotesBtn.addEventListener("click", async () => {
+      try {
+        resetVotesBtn.disabled = true;
+        resetVotesBtn.textContent = "جاري المسح...";
+        const snapshot = await getDocs(votesCollectionRef);
+        const deletePromises = snapshot.docs.map(d => deleteDoc(doc(db, "votes", d.id)));
+        await Promise.all(deletePromises);
+        showToast("تم مسح جميع الأصوات بنجاح.", "success");
+      } catch (err) {
+        console.error(err);
+        showToast("تعذر مسح الأصوات: " + err.message, "error");
+      } finally {
+        resetVotesBtn.disabled = false;
+        resetVotesBtn.textContent = "🗑️ تصفير الأصوات";
+      }
+    });
+
+    // إرسال صوت الزائر إلى Firestore
+    async function submitVote(selectedOption) {
+      if (isSubmittingVote) return;
+
+      const voterName = voterNameInput.value.trim();
+      if (!voterName) {
+        showToast("يرجى كتابة اسمك في الخانة بالأعلى قبل التصويت!", "error");
+        voterNameInput.focus();
+        return;
+      }
+
+      try {
+        isSubmittingVote = true;
+        localStorage.setItem("voter_saved_name", voterName);
+
+        await addDoc(votesCollectionRef, {
+          name: voterName,
+          option: selectedOption,
+          createdAt: Date.now()
+        });
+
+        showToast(`شكراً لك يا ${voterName}! تم تسجيل صوتك لـ "${selectedOption}".`, "success");
+      } catch (err) {
+        console.error(err);
+        showToast("حدث خطأ أثناء تسجيل صوتك: " + err.message, "error");
+      } finally {
+        isSubmittingVote = false;
+      }
+    }
+
+    // تنسيق الوقت بشكل مقروء بالعربية
+    function formatTime(timestamp) {
+      if (!timestamp) return "الآن";
+      const date = new Date(timestamp);
+      return date.toLocaleTimeString("ar-EG", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      });
+    }
+
+    // تحديث واجهة الزوار (الأزرار + النتائج العامة)
+    function renderVoterInterface() {
+      pollQuestionDisplay.textContent = currentPollData.question || "لا يوجد سؤال منشور حالياً";
+      pollOptionsContainer.innerHTML = "";
+
+      const options = currentPollData.options || [];
+      if (options.length === 0) {
+        pollOptionsContainer.innerHTML = `
+          <div class="p-4 rounded-xl bg-slate-950/60 border border-slate-800 text-center text-sm text-slate-400">
+            بانتظار قيام الأدمن بنشر سؤال التصويت...
+          </div>
+        `;
+      } else {
+        options.forEach((opt, idx) => {
+          const btn = document.createElement("button");
+          btn.className = "w-full text-right p-4 rounded-xl bg-slate-800/80 hover:bg-indigo-600/20 border border-slate-700 hover:border-indigo-500 text-white font-bold transition flex items-center justify-between group active:scale-[0.99]";
+          btn.innerHTML = `
+            <span class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-lg bg-slate-900 group-hover:bg-indigo-600 text-slate-300 group-hover:text-white text-xs flex items-center justify-center font-extrabold transition">
+                ${idx + 1}
+              </span>
+              <span>${opt}</span>
+            </span>
+            <span class="text-xs text-indigo-400 opacity-0 group-hover:opacity-100 transition font-bold">
+              اضغط للتصويت ←
+            </span>
+          `;
+          btn.addEventListener("click", () => submitVote(opt));
+          pollOptionsContainer.appendChild(btn);
+        });
+      }
+
+      // حساب وعرض النتائج العامة (بدون أسماء المصوّتين)
+      const totalVotes = votesList.length;
+      totalVotesBadge.textContent = `${totalVotes} صوت`;
+      publicResultsContainer.innerHTML = "";
+
+      if (options.length === 0) {
+        publicResultsContainer.innerHTML = `<p class="text-sm text-slate-500">ستظهر النتائج هنا بمجرد نشر التصويت.</p>`;
+        return;
+      }
+
+      options.forEach(opt => {
+        const count = votesList.filter(v => v.option === opt).length;
+        const percent = totalVotes > 0 ? Math.round((count / totalVotes) * 100) : 0;
+
+        const barWrapper = document.createElement("div");
+        barWrapper.className = "space-y-1.5";
+        barWrapper.innerHTML = `
+          <div class="flex items-center justify-between text-sm">
+            <span class="font-bold text-slate-200">${opt}</span>
+            <span class="font-bold text-indigo-400">${count} صوت (${percent}%)</span>
+          </div>
+          <div class="w-full h-3 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+            <div class="h-full bg-gradient-to-l from-indigo-500 to-emerald-400 rounded-full transition-all duration-500" style="width: ${percent}%"></div>
+          </div>
+        `;
+        publicResultsContainer.appendChild(barWrapper);
+      });
+    }
+
+    // تحديث سجل المصوّتين الخاص بالأدمن فقط
+    function renderAdminVoters() {
+      adminVotersCount.textContent = `${votesList.length} مصوّت`;
+      adminVotersLog.innerHTML = "";
+
+      if (votesList.length === 0) {
+        adminVotersLog.innerHTML = `
+          <div class="py-8 text-center text-sm text-slate-500">
+            لا يوجد أي مصوّتين حتى الآن.
+          </div>
+        `;
+        return;
+      }
+
+      const sortedVotes = [...votesList].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      sortedVotes.forEach(vote => {
+        const item = document.createElement("div");
+        item.className = "py-3 flex items-center justify-between gap-3 hover:bg-slate-800/40 px-2 rounded-xl transition";
+
+        const infoDiv = document.createElement("div");
+        infoDiv.className = "space-y-0.5";
+        infoDiv.innerHTML = `
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="font-extrabold text-white text-sm">${vote.name || "مجهول"}</span>
+            <span class="text-xs px-2.5 py-0.5 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 font-bold">
+              ${vote.option}
+            </span>
+          </div>
+          <div class="text-xs text-slate-500">
+            الوقت: ${formatTime(vote.createdAt)}
+          </div>
+        `;
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-bold transition shrink-0";
+        delBtn.textContent = "حذف";
+        delBtn.addEventListener("click", async () => {
+          try {
+            await deleteDoc(doc(db, "votes", vote.id));
+            showToast(`تم حذف صوت "${vote.name}".`, "info");
+          } catch (err) {
+            showToast("تعذر حذف الصوت: " + err.message, "error");
+          }
+        });
+
+        item.appendChild(infoDiv);
+        item.appendChild(delBtn);
+        adminVotersLog.appendChild(item);
+      });
+    }
+
+    // الاستماع الفوري (Real-time) للتغييرات في السؤال والخيارات
+    onSnapshot(
+      currentPollRef,
+      (snapshot) => {
+        if (snapshot.exists()) {
+          currentPollData = snapshot.data();
+        }
+        renderVoterInterface();
+      },
+      (error) => {
+        console.error("Poll snapshot error:", error);
+        document.getElementById("connectionStatus").textContent = "تعذر الاتصال بالسيرفر";
+        document.getElementById("connectionStatus").classList.replace("text-emerald-400", "text-rose-400");
+      }
+    );
+
+    // الاستماع الفوري (Real-time) لجميع الأصوات الجديدة
+    onSnapshot(
+      votesCollectionRef,
+      (snapshot) => {
+        votesList = snapshot.docs.map(d => ({
+          id: d.id,
+          ...d.data()
+        }));
+        renderVoterInterface();
+        if (isAdminAuthenticated) {
+          renderAdminVoters();
+        }
+      },
+      (error) => {
+        console.error("Votes snapshot error:", error);
+      }
+    );
+  </script>
+</body>
+</html>

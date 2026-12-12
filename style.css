@@ -1,0 +1,116 @@
+/* =========================================
+   إعدادات عامة وخط Tajawal لمنصة التصويت
+   ========================================= */
+:root {
+  --bg-dark-1: #090d16;
+  --bg-dark-2: #0f172a;
+  --bg-card: rgba(15, 23, 42, 0.9);
+  --border-subtle: rgba(30, 41, 59, 0.95);
+  --text-primary: #f1f5f9;
+  --text-muted: #94a3b8;
+  --accent-indigo: #6366f1;
+  --accent-emerald: #10b981;
+  --accent-amber: #f59e0b;
+  --accent-rose: #f43f5e;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Tajawal', sans-serif;
+  background-color: var(--bg-dark-1);
+  background-image: radial-gradient(circle at top right, rgba(99, 102, 241, 0.14), transparent 45%),
+                    radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.08), transparent 45%);
+  color: var(--text-primary);
+  min-height: 100vh;
+  margin: 0;
+  line-height: 1.65;
+}
+
+/* =========================================
+   شريط التمرير المخصص (Scrollbar)
+   ========================================= */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-dark-2);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
+/* =========================================
+   تحسينات الحاويات والبطاقات
+   ========================================= */
+header,
+section > div,
+main > section {
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
+}
+
+/* تأثيرات أزرار خيارات التصويت المولّدة ديناميكياً */
+#pollOptionsContainer button {
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+#pollOptionsContainer button:hover {
+  box-shadow: 0 8px 24px rgba(79, 70, 229, 0.18);
+}
+
+#pollOptionsContainer button:active {
+  transform: scale(0.99);
+}
+
+/* أشرطة النتائج المباشرة */
+#publicResultsContainer .h-3 > div {
+  box-shadow: 0 0 12px rgba(99, 102, 241, 0.35);
+}
+
+/* سجل المصوّتين للأدمن */
+#adminVotersLog > div {
+  border-radius: 0.75rem;
+}
+
+/* تنسيق الحقول عند التركيز */
+input:focus,
+select:focus,
+textarea:focus {
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18);
+}
+
+#adminPasswordInput:focus {
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18);
+}
+
+/* استجابة أفضل للشاشات الصغيرة جداً */
+@media (max-width: 480px) {
+  body {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+
+  h1 {
+    font-size: 1.125rem;
+  }
+
+  #pollQuestionDisplay {
+    font-size: 1.2rem;
+  }
+}
